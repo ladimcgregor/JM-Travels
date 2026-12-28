@@ -203,7 +203,7 @@ export default function EnquiryForm({ variant }: { variant: FormVariant }) {
   // carries everything the visitor typed, so the enquiry is never lost.
   const [whatsappFallback, setWhatsappFallback] = useState<string | null>(null);
 
-  const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
+  const accessKey = site.integrations.web3formsKey;
 
   const offerWhatsapp = (data: Record<string, string>, message: string) => {
     const lines = fields

@@ -64,9 +64,11 @@ Everything below lives in **one file**, [`src/config/site.ts`](src/config/site.t
 
 Also:
 
-- **`.env`**: create it from `.env.example` and add a real [Web3Forms](https://web3forms.com) access key (free)
-  and, optionally, a Google Analytics 4 Measurement ID. Without the Web3Forms key, forms show a friendly fallback
-  message instead of silently failing, but no enquiry actually reaches you until it's set.
+- **Forms**: the [Web3Forms](https://web3forms.com) access key is set in `src/config/site.ts` (`integrations`);
+  enquiries go to the email address that key was created with. To change the receiving inbox, create a new key
+  with that email and replace it there. If a submission ever fails, the form offers the visitor a pre-filled
+  WhatsApp message instead, so no enquiry is lost.
+- **`.env`** (optional): create it from `.env.example` to add a Google Analytics 4 Measurement ID.
 - **`astro.config.mjs`**: update `SITE_URL` to the real production domain (used for the sitemap and canonical URLs).
 - **Photography**: `public/images/photos/` holds real travel photography (a mix of licensed Unsplash photos and
   generated destination images gathered while building this). One destination, New York, still uses a Lorem Picsum
@@ -133,5 +135,5 @@ This builds to static files (`npm run build` -> `dist/`), so it deploys anywhere
 or any static host. `public/_headers` is picked up automatically by Netlify and Cloudflare Pages for security
 headers; for Vercel, rename `vercel.json.example` to `vercel.json`.
 
-Remember to set the same environment variables (`PUBLIC_WEB3FORMS_KEY`, `PUBLIC_GA_MEASUREMENT_ID`) in your hosting
-provider's dashboard: `.env` is git-ignored and never gets deployed.
+To turn on analytics, set `PUBLIC_GA_MEASUREMENT_ID` in your hosting provider's dashboard: `.env` is git-ignored
+and never gets deployed. The forms need no hosting setup.

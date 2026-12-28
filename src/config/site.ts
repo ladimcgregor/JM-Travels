@@ -75,12 +75,13 @@ export const site = {
   ],
 
   /**
-   * Third-party service keys read from environment variables at build time.
-   * See .env.example for setup instructions. Left undefined in development
-   * so forms/analytics degrade gracefully instead of crashing.
+   * Third-party service keys. The Web3Forms access key is public by design (it
+   * ships in the browser bundle either way), so it lives here and needs no
+   * hosting setup; a PUBLIC_WEB3FORMS_KEY environment variable overrides it.
+   * GA is optional and read from the environment only.
    */
   integrations: {
-    web3formsKey: import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined,
+    web3formsKey: (import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined) || "c207a023-ab1a-4f4e-a725-6c7b70e09b3c",
     gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID as string | undefined,
   },
 };
