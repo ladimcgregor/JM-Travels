@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { site } from "@/config/site";
+import { site, whatsappLink } from "@/config/site";
 
 type FieldType = "text" | "email" | "tel" | "textarea" | "select" | "date";
 
@@ -199,12 +199,25 @@ export default function EnquiryForm({ variant }: { variant: FormVariant }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Set when the enquiry couldn't go through the website: a wa.me link that
+  // carries everything the visitor typed, so the enquiry is never lost.
+  const [whatsappFallback, setWhatsappFallback] = useState<string | null>(null);
 
   const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
+
+  const offerWhatsapp = (data: Record<string, string>, message: string) => {
+    const lines = fields
+      .filter((f) => data[f.name])
+      .map((f) => `${f.label}${f.label.endsWith("?") ? "" : ":"} ${data[f.name]}`);
+    const kind = SUBJECTS[variant].replace(/^New /, "").toLowerCase();
+    setWhatsappFallback(whatsappLink(`Hi JM Travels, I'd like to send this ${kind}:\n\n${lines.join("\n")}`));
+    setErrorMsg(message);
+  };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
+    setWhatsappFallback(null);
 
     const fd = new FormData(e.currentTarget);
 
@@ -230,8 +243,9 @@ export default function EnquiryForm({ variant }: { variant: FormVariant }) {
     }
 
     if (!accessKey) {
-      setErrorMsg(
-        "This form isn't fully configured yet. Please email or WhatsApp us directly using the details on this page."
+      offerWhatsapp(
+        data,
+        "We couldn't send this through the website just now. Tap below to send the same details to us on WhatsApp, nothing to retype."
       );
       return;
     }
@@ -254,11 +268,17 @@ export default function EnquiryForm({ variant }: { variant: FormVariant }) {
         window.location.href = "/thank-you";
       } else {
         setStatus("error");
-        setErrorMsg("Something went wrong sending your enquiry. Please try again or reach us on WhatsApp.");
+        offerWhatsapp(
+          data,
+          "Something went wrong sending your enquiry. Tap below to send the same details to us on WhatsApp instead."
+        );
       }
     } catch {
       setStatus("error");
-      setErrorMsg("Network error. Please check your connection and try again.");
+      offerWhatsapp(
+        data,
+        "We couldn't reach our server. Check your connection and try again, or send the same details on WhatsApp."
+      );
     }
   };
 
@@ -340,10 +360,19 @@ export default function EnquiryForm({ variant }: { variant: FormVariant }) {
         )
       )}
 
-      {errorMsg && (
-        <p className="field-error" role="alert">
-          {errorMsg}
-        </p>
+      {whatsappFallback ? (
+        <div role="alert" className="rounded-md border border-mist bg-sand p-5">
+          <p className="text-body-s text-charcoal">{errorMsg}</p>
+          <a href={whatsappFallback} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-4">
+            Send on WhatsApp
+          </a>
+        </div>
+      ) : (
+        errorMsg && (
+          <p className="field-error" role="alert">
+            {errorMsg}
+          </p>
+        )
       )}
 
       <button type="submit" disabled={status === "submitting"} className="btn btn-primary w-full sm:w-auto">
